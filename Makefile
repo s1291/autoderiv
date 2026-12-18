@@ -1,13 +1,17 @@
-FC =gfortran
-CFLAGS=-Wall -Wconversion -fcheck=all -Jinclude
-OBJS =autoderiv.o main.o
-SRC =autoderiv.f95 main.f95
-OUTPTNAME =main.exe
+FC     = gfortran
+FFLAGS = -std=f2018 -Wall -Wextra -Wconversion -pedantic -fcheck=all -Jinclude
+EXE    = main.exe
+OBJS   = autoderiv.o main.o
 
-%.o: %.f95
-	$(FC) -c $(CFLAGS) $<
-$(OUTPTNAME): $(OBJS)
-	$(FC) $(CFLAGS) $(SRC) -o $(OUTPTNAME)
+$(EXE): $(OBJS)
+	$(FC) $(FFLAGS) $(OBJS) -o $@
+
+%.o: %.f90
+	$(FC) $(FFLAGS) -c $< -o $@
+
+# main.f90 uses the autoderiv module, so autoderiv.f90 must be compiled first.
+main.o: autoderiv.o
+
 .PHONY: clean
 clean:
-	@rm -f $(OUTPTNAME) *.o ./include/*.mod
+	$(RM) $(EXE) $(OBJS) include/*.mod
